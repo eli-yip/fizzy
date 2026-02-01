@@ -7,7 +7,10 @@ module Search::Record::SQLite
 
     after_save :upsert_to_fts5_table
 
-    scope :matching, ->(query, account_id) { joins(:search_records_fts).where("search_records_fts MATCH ?", Search::Stemmer.stem(query.to_s)) }
+    scope :matching, ->(query, account_id) {
+      stemmed = Search::Stemmer.stem(query.to_s)
+      where("search_records.id IN (SELECT rowid FROM search_records_fts WHERE search_records_fts MATCH ?)", stemmed)
+    }
   end
 
   class_methods do
