@@ -1,0 +1,12 @@
+# Email Whitelist Example
+# Add one email address per line
+# Lines starting with # are ignored
+#
+# To enable whitelist:
+# 1. Copy this file to config/email_whitelist.txt
+# 2. Add allowed email addresses
+#
+# Or set EMAIL_WHITELIST_PATH environment variable to a custom path
+
+david@example.com
+admin@yourcompany.com

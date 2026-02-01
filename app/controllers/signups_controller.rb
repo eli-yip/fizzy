@@ -13,6 +13,14 @@ class SignupsController < ApplicationController
 
   def create
     signup = Signup.new(signup_params)
+
+    unless EmailWhitelist.allowed?(signup.email_address)
+      return respond_to do |format|
+        format.html { redirect_to new_signup_path, alert: "This email address is not allowed." }
+        format.json { render json: { message: "This email address is not allowed." }, status: :forbidden }
+      end
+    end
+
     if signup.valid?(:identity_creation)
       redirect_to_session_magic_link signup.create_identity
     else

@@ -9,6 +9,10 @@ class SessionsController < ApplicationController
   end
 
   def create
+    unless EmailWhitelist.allowed?(email_address)
+      return email_not_allowed
+    end
+
     if identity = Identity.find_by(email_address: email_address)
       sign_in identity
     elsif Account.accepting_signups?
@@ -47,6 +51,13 @@ class SessionsController < ApplicationController
       respond_to do |format|
         format.html { redirect_to new_session_path, alert: rate_limit_exceeded_message }
         format.json { render json: { message: rate_limit_exceeded_message }, status: :too_many_requests }
+      end
+    end
+
+    def email_not_allowed
+      respond_to do |format|
+        format.html { redirect_to new_session_path, alert: "This email address is not allowed." }
+        format.json { render json: { message: "This email address is not allowed." }, status: :forbidden }
       end
     end
 
